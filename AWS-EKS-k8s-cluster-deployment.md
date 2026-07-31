@@ -8,7 +8,7 @@
 # Commands and Notes
 ### Assuming you already have an existing AWS Account.
 
-### Launch and connect to an EC2 instance.
+### 1. Launch and connect to an EC2 instance.
 #### In your AWS account, search and go to EC2, 
 - Name your EC2 instance, 
 - Image = Amazon Linux 2023 (free tier image)
@@ -21,15 +21,14 @@ chmod 400  <your-aws-key-pair.pem>
 - Grab your EC2 instance's public IPv4 address and ec2 instance username and establish ssh connection then accept the Host Fingerprint.
 ssh -i <your-aws-key-pair.pem> <ec2-instance-uname>@<ec2-public-IPv4-address>
 
-### Launch an EKS cluster
+#### Launch an EKS cluster
 - Install eksctl in the terminal
 curl --silent --location "https://github.com/weaveworks/eksctl/releases/latest/download/eksctl_$(uname -s)_amd64.tar.gz" | tar xz -C /tmp
 sudo mv -v /tmp/eksctl /usr/local/bin
 - Check the version
 eksctl version
 
-### Create an IAM Role for your EC2 insance
-#### In AWS console go to IAM Role: 
+#### Create an IAM Role for your EC2 insance. In AWS console go to IAM Role: 
 - Select Role > Create Role.
 - Trusted entity type = AWS service.
 - Use case = EC2 > click Next.
@@ -37,10 +36,11 @@ eksctl version
 - Make sure the AdministratorAccess option is checked and select Next then enter a short description. 
 - Create Role.
 
-### Attach IAM Role to the EC2 instance
+#### Attach IAM Role to the EC2 instance
 - In the EC2 intance console select your EC2 instance > Actions > Security > Modify IAM Role then select the IAM Role created above.
 
-### Create EKS Cluster
+#### Create EKS Cluster 
+- This'll setup an EKS cluster named coy-eks-cluster, a node group named coy-eks-nodegroup, start with 3 EC2 instances (nodes) type = t3.micro specs (free tier), and automatically scale between 1(minimum) and 3nodes (max) based on demand.
 eksctl create cluster \
 --name coy-eks-cluster \
 --nodegroup-name coy-eks-nodegroup \
@@ -51,6 +51,55 @@ eksctl create cluster \
 --version 1.33 \
 --region us-east-1
 
+#### Check version and if you seen an output of the version, then 
+eksctl version 
 
 
+### 2. Setup Kubernetes Deployment
+#### SSH to the EC2 instance and install Git and verify you've installed Git successfully.
+sudo dnf update
+sudo dnf install git -y
+git --version
+
+- Configure Git
+git config --global user.name "your-name"
+git config --global user.email "your-email"
+
+- Clone the repo for an ecommerce webap.
+git clone https://github.com/CoyApilado18/learning-app-ecommerce-K8s-Resume-Challenge.git
+
+#### Install and start docker then check the status.
+sudo yum installl docker -y
+sudo service docker start
+sudo service docker status
+
+- Check your username in the terminal and give Docker roo-level access and make sure your user has been added to Docker group
+whoami
+sudo usermod -a -G docker <username>
+groups ec2-user
+
+
+### 3. Push the container image to Amazon ECR and in AWS console go to ECR and verify the ecomwebapp repository is created. 
+- Create a new ECR repository
+aws ecr create-repository \
+  --repository-name ecomwebapp \
+  --image-scanning-configuration scanOnPush=true \
+
+- In the AWS ECR console click on "View push commands" and copy the first command then run it in the terminal. This i to authenticate and login to our ECR. Example command below:
+aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 390844782909.dkr.ecr.us-east-1.amazonaws.com
+- The second command is to build the image. The Dockerfile is in the docs dir. e
+docker build -t <name-your-image> -f docs/Dockerfile .
+- After the build completes, tag your image so you can push the image to this repository:
+docker tag ecomwebapp:latest 390844782909.dkr.ecr.us-east-1.amazonaws.com/ecomwebapp:v1
+- Copy the last push commands to push to ECR. Example command below: 
+docker push 390844782909.dkr.ecr.us-east-1.amazonaws.com/ecomwebapp:v1
+- In the AWS ECR console under Repositories you should see the image exist in the ECR
+
+
+### 4. Setup ecomwebapp for deployment 
+- From the ECR ecomwebapp repo, copy the URI and head over to the kubernetes/ecomwebapp/ dir. Modify the website-deployment.yaml file image and paste the URI copied from the ecomwebapp repo.
+vi website-deployment.yaml 
+spec:
+      containers:
+      - image: 390844782909.dkr.ecr.us-east-1.amazonaws.com/ecomwebapp:v1  
 
