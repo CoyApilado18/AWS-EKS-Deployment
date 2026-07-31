@@ -57,9 +57,9 @@ eksctl version
 
 ### 2. Setup Kubernetes Deployment
 #### SSH to the EC2 instance and install Git and verify you've installed Git successfully.
-sudo dnf update
-sudo dnf install git -y
-git --version
+sudo dnf update.
+sudo dnf install git -y.
+git --version.
 
 - Configure Git
 git config --global user.name "your-name"
@@ -69,11 +69,11 @@ git config --global user.email "your-email"
 git clone https://github.com/CoyApilado18/learning-app-ecommerce-K8s-Resume-Challenge.git
 
 #### Install and start docker then check the status.
-sudo yum installl docker -y
-sudo service docker start
-sudo service docker status
+sudo yum installl docker -y.
+sudo service docker start.
+sudo service docker status.
 
-- Check your username in the terminal and give Docker roo-level access and make sure your user has been added to Docker group
+- Check your username in the terminal and give Docker roo-level access and make sure your user has been added to Docker group.
 whoami
 sudo usermod -a -G docker <username>
 groups ec2-user
@@ -97,9 +97,19 @@ docker push 390844782909.dkr.ecr.us-east-1.amazonaws.com/ecomwebapp:v1
 
 
 ### 4. Setup ecomwebapp for deployment 
-- From the ECR ecomwebapp repo, copy the URI and head over to the kubernetes/ecomwebapp/ dir. Modify the website-deployment.yaml file image and paste the URI copied from the ecomwebapp repo.
-vi website-deployment.yaml 
-spec:
-      containers:
-      - image: 390844782909.dkr.ecr.us-east-1.amazonaws.com/ecomwebapp:v1  
+- Install kubectl utility
+sudo curl -o /usr/local/bin/kubectl \
+https://s3.us-west-2.amazonaws.com/amazon-eks/1.31.0/2024-09-12/bin/linux/amd64/kubectl
+
+- Give permission to use kubectl and check if you have installed it properly.
+sudo chmod +x /usr/local/bin/kubectl
+kubectl version
+
+- From the ECR ecomwebapp repo, copy the URI of Docker image. Then head over to the kubernetes/ecomwebapp/ dir. Modify the website-deployment.yaml file image and paste the URI copied from the ecomwebapp repo.
+- vi website-deployment.yaml 
+spec.containers.image: 390844782909.dkr.ecr.us-east-1.amazonaws.com/ecomwebapp:v1  
+
+
+
+
 
