@@ -127,5 +127,5 @@ eksctl create iamidentitymapping --cluster nextwork-eks-cluster --arn your-user-
 - In the UI, go to CloudFormation > click radio button beside your-eks-nodegroup > Delete stack. Once this is deleted successfully, follow the same steps to delete your eks-cluster in the same page.
 - Or in the terminal just run:  
 eksctl delete cluster --name name-of-eks-cluster --region your-region-code  
-- Delete your EC2 Instance: EC2 console > Select the checkbox next to your instance name > Instance state > Terminate (delete) instance.
+- Once your EKS cluster is delete successfully, delete your EC2 Instance: EC2 console > Select the checkbox next to your instance name > Instance state > Terminate (delete) instance.
 
