@@ -130,8 +130,9 @@ k apply -f ecomwebapp/
 ### Setup access to your cluster nodes.  
 - EKS console > select "your-eks-cluster" > Compute > Node groups select "your-node-group". Banner says "Your current IAM principal doesn’t have access to Kubernetes objects on this cluster." This is because you don't permission to see the nodes inside. The AWS IAM role we created are only access to your AWS resources and Kubernetes has its own way of managing access to the cluster.  
 - In the EC2 instance command line run the below to give yourself access to your k8s cluster. You can find your ARN in IAM > IAM Users (click on your user) ? Summary > ARN  
-eksctl create iamidentitymapping --cluster nextwork-eks-cluster --arn your-user-arn --group system:masters --username admin --region your-region-code
+eksctl create iamidentitymapping --cluster nextwork-eks-cluster --arn your-user-arn --group system:masters --username admin --region your-region-code  
 
+![image alt](https://github.com/CoyApilado18/AWS-EKS-Deployment/blob/f0ce93a82ef9402a1d4bcbefdf2c6a73a22306f7/images/eks-node-group-permission-output.png)
 
 ### Finish product. Open a browser and access your website using the loadbalancer External-IP.  
 ![image alt](https://github.com/CoyApilado18/AWS-EKS-Deployment/blob/60842cd84ab2c7c2775f4721a3e95a04dc00a178/images/Website-EKS-ui.png)
