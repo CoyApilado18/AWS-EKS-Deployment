@@ -1,16 +1,16 @@
 # Context 
-### Create a Kubernetes cluster in AWS EKS.
+### Create a Kubernetes cluster in AWS EKS and deploy an ecommerce app.
 
 # Goals
-- Create a kubernetes cluster using EKS and deploy a sample containerized application. 
+- Create a kubernetes cluster using EKS and deploy a sample containerized application. In this demo, we'll deploy an ecommerce webapp written in PHP with backend and frontend managed by Kubernetes. 
 - Use ECR as the container registry.
 
 # Commands and Notes
-### Assuming you already have an existing AWS Account.
+### This demo assumed you already have an existing AWS Account.
 
 ### 1. Launch and connect to an EC2 instance.
 #### In your AWS account, search and go to EC2, 
-- Name your EC2 instance, 
+- Name your EC2 instance 
 - Image = Amazon Linux 2023 (free tier image)
 - Instance type= t3 micro
 - Keep Networking section and default security group which allows SSH traffic from anywhere (0.0.0.0/0) not a best practice but just to make connection easier later on, leave the default storage settings and launch instance. 
@@ -23,9 +23,9 @@ ssh -i your-aws-key-pair.pem ec2-instance-uname@ec2-public-IPv4-address
 
 #### Launch an EKS cluster
 - Install eksctl in the terminal  
-curl --silent --location "https://github.com/weaveworks/eksctl/releases/latest/download/eksctl_$(uname -s)_amd64.tar.gz" | tar xz -C /tmp
+curl --silent --location "https://github.com/weaveworks/eksctl/releases/latest/download/eksctl_$(uname -s)_amd64.tar.gz" | tar xz -C /tmp  
 sudo mv -v /tmp/eksctl /usr/local/bin
-- Check the versio  
+- Check the version  
 eksctl version
 
 #### Create an IAM Role for your EC2 insance. In AWS console go to IAM Role: 
@@ -51,22 +51,20 @@ eksctl create cluster \
 --version 1.33 \
 --region us-east-1
 
-- Check version
+- Check version  
 eksctl version 
 
-
 ### 2. Setup Kubernetes Deployment
-#### SSH to the EC2 instance and install Git and verify you've installed Git successfully.
-'''bash
-sudo dnf update
-sudo dnf install git -y
-git --version.
-'''
+#### SSH to the EC2 instance and install Git and verify you've installed Git successfully.  
+sudo dnf update  
+sudo dnf install git -y  
+git --version
+
 - Configure Git  
 git config --global user.name "your-name"  
 git config --global user.email "your-email"
 
-- Clone the repo for an ecommerce webap.  
+- Clone the repo for an ecommerce webapp.  
 git clone https://github.com/CoyApilado18/learning-app-ecommerce-K8s-Resume-Challenge.git
 
 #### Install and start docker then check the status.
@@ -112,7 +110,22 @@ kubectl version
 vi website-deployment.yaml  
 spec.containers.image: 390844782909.dkr.ecr.us-east-1.amazonaws.com/ecomwebapp:v1  
 
+- Apply the manifest files in order; db first then the webapp
+k apply -f ecomdb/
+k apply -f ecomwebapp/
+
+### Setup access to your cluster nodes.  
+- EKS console > select "your-eks-cluster" > Compute > Node groups select "your-node-group". Banner says "Your current IAM principal doesn’t have access to Kubernetes objects on this cluster." This is because you don't permission to see the nodes inside. The AWS IAM role we created are only access to your AWS resources and Kubernetes has its own way of managing access to the cluster.  
+- In the EC2 instance command line run the below to give yourself access to your k8s cluster. You can find your ARN in IAM > IAM Users (click on your user) ? Summary > ARN  
+eksctl create iamidentitymapping --cluster nextwork-eks-cluster --arn your-user-arn --group system:masters --username admin --region your-region-code
 
 
+### Finish product. Access your website using the loadbalancer External-IP.  
 
+
+### Once done, Do not forget to delete your cluster and EC2 instance. 2 ways to delete your eks cluster:  
+- In the UI, go to CloudFormation > click radio button beside your-eks-nodegroup > Delete stack. Once this is deleted successfully, follow the same steps to delete your eks-cluster in the same page.
+- Or in the terminal just run:  
+eksctl delete cluster --name name-of-eks-cluster --region your-region-code  
+- Delete your EC2 Instance: EC2 console > Select the checkbox next to your instance name > Instance state > Terminate (delete) instance.
 
