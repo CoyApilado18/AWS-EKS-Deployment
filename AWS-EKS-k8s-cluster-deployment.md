@@ -130,17 +130,20 @@ k apply -f ecomwebapp/
 ### Setup access to your cluster nodes.  
 - EKS console > select "your-eks-cluster" > Compute > Node groups select "your-node-group". Banner says "Your current IAM principal doesn’t have access to Kubernetes objects on this cluster." This is because you don't permission to see the nodes inside. The AWS IAM role we created are only access to your AWS resources and Kubernetes has its own way of managing access to the cluster.  
 - In the EC2 instance command line run the below to give yourself access to your k8s cluster. You can find your ARN in IAM > IAM Users (click on your user) ? Summary > ARN  
-eksctl create iamidentitymapping --cluster nextwork-eks-cluster --arn your-user-arn --group system:masters --username admin --region your-region-code  
+eksctl create iamidentitymapping --cluster nextwork-eks-cluster --arn your-user-arn --group system:masters --username admin --region your-region-code   
 
 ![image alt](https://github.com/CoyApilado18/AWS-EKS-Deployment/blob/f0ce93a82ef9402a1d4bcbefdf2c6a73a22306f7/images/eks-node-group-permission-output.png)
 
 ### Finish product. Open a browser and access your website using the loadbalancer External-IP.  
-![image alt](https://github.com/CoyApilado18/AWS-EKS-Deployment/blob/60842cd84ab2c7c2775f4721a3e95a04dc00a178/images/Website-EKS-ui.png)
+![image alt](https://github.com/CoyApilado18/AWS-EKS-Deployment/blob/c81e8f90d0f1365e7a7fb4d7b22159fc6c610034/images/Website-EKS-ui.png)
 
 
 ### Once done, Do not forget to delete your cluster and EC2 instance. 2 ways to delete your eks cluster:  
 - In the UI, go to CloudFormation > click radio button beside your-eks-nodegroup > Delete stack. Once this is deleted successfully, follow the same steps to delete your eks-cluster in the same page.
 - Or in the terminal just run:  
 eksctl delete cluster --name name-of-eks-cluster --region your-region-code  
+
+![image alt](https://github.com/CoyApilado18/AWS-EKS-Deployment/blob/c81e8f90d0f1365e7a7fb4d7b22159fc6c610034/images/eks-cluster-delete-success.png)  
+
 - Once your EKS cluster is delete successfully, delete your EC2 Instance: EC2 console > Select the checkbox next to your instance name > Instance state > Terminate (delete) instance.
 
