@@ -49,7 +49,9 @@ eksctl create cluster \
 --nodes-min 1 \
 --nodes-max 3 \
 --version 1.33 \
---region us-east-1
+--region us-east-1  
+
+![image alt](https://github.com/CoyApilado18/AWS-EKS-Deployment/blob/60842cd84ab2c7c2775f4721a3e95a04dc00a178/images/EKS-cluster-creation-success.png)
 
 - Check version  
 eksctl version 
@@ -81,7 +83,9 @@ groups ec2-user
 - Create a new ECR repository  
 aws ecr create-repository \
   --repository-name ecomwebapp \
-  --image-scanning-configuration scanOnPush=true \
+  --image-scanning-configuration scanOnPush=true \  
+
+![image alt](https://github.com/CoyApilado18/AWS-EKS-Deployment/blob/60842cd84ab2c7c2775f4721a3e95a04dc00a178/images/ECR-output.png)
 
 - In the AWS ECR console click on "View push commands" and copy the first command then run it in the terminal. This i to authenticate and login to our ECR. Example command below:  
 aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 390844782909.dkr.ecr.us-east-1.amazonaws.com
@@ -110,9 +114,18 @@ kubectl version
 vi website-deployment.yaml  
 spec.containers.image: 390844782909.dkr.ecr.us-east-1.amazonaws.com/ecomwebapp:v1  
 
-- Apply the manifest files in order; db first then the webapp
-k apply -f ecomdb/
-k apply -f ecomwebapp/
+- Apply the manifest files in order; db first then the webapp  
+k apply -f ecomdb/  
+
+![image alt](https://github.com/CoyApilado18/AWS-EKS-Deployment/blob/60842cd84ab2c7c2775f4721a3e95a04dc00a178/images/ecomdb-success.png)
+
+k apply -f ecomwebapp/  
+
+![image alt](https://github.com/CoyApilado18/AWS-EKS-Deployment/blob/60842cd84ab2c7c2775f4721a3e95a04dc00a178/images/ecomwebapp-success.png)
+
+- Verrify objects created and your EXTERNAL-IP loadbalancer  
+
+![image alt](https://github.com/CoyApilado18/AWS-EKS-Deployment/blob/60842cd84ab2c7c2775f4721a3e95a04dc00a178/images/eks-k8s-objects-created.png)
 
 ### Setup access to your cluster nodes.  
 - EKS console > select "your-eks-cluster" > Compute > Node groups select "your-node-group". Banner says "Your current IAM principal doesn’t have access to Kubernetes objects on this cluster." This is because you don't permission to see the nodes inside. The AWS IAM role we created are only access to your AWS resources and Kubernetes has its own way of managing access to the cluster.  
@@ -120,7 +133,8 @@ k apply -f ecomwebapp/
 eksctl create iamidentitymapping --cluster nextwork-eks-cluster --arn your-user-arn --group system:masters --username admin --region your-region-code
 
 
-### Finish product. Access your website using the loadbalancer External-IP.  
+### Finish product. Open a browser and access your website using the loadbalancer External-IP.  
+![image alt](https://github.com/CoyApilado18/AWS-EKS-Deployment/blob/60842cd84ab2c7c2775f4721a3e95a04dc00a178/images/Website-EKS-ui.png)
 
 
 ### Once done, Do not forget to delete your cluster and EC2 instance. 2 ways to delete your eks cluster:  
